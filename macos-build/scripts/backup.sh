@@ -53,17 +53,6 @@ echo "Syncing $SOURCE to $DESTINATION..."
 rclone sync "$SOURCE" "$DESTINATION" --transfers "$TRANSFERS" --fast-list --progress --exclude '.DS_Store' --delete-excluded
 
 # -------------------------------------------------------------------------
-# TAKEOUT: Sync the optional directory to the takeout destination
-# -------------------------------------------------------------------------
-
-if [[ -n "$TAKEOUT_DIR" ]]; then
-  echo "Syncing $TAKEOUT_DIR to $TAKEOUT_DESTINATION..."
-  rclone sync "$TAKEOUT_DIR" "$TAKEOUT_DESTINATION" --transfers "$TRANSFERS" --fast-list --progress --exclude '.DS_Store' --delete-excluded
-else
-  echo "No optional directory provided; skipping takeout backup."
-fi
-
-# -------------------------------------------------------------------------
 # MACOS: Copy selected configuration files, preserving home-relative paths
 # -------------------------------------------------------------------------
 
@@ -93,6 +82,18 @@ if (( ${#config_paths[@]} > 0 )); then
     --files-from-raw - --no-traverse --transfers "$TRANSFERS" --progress
 else
   echo "No configuration files found; skipping macOS backup."
+fi
+
+# -------------------------------------------------------------------------
+# TAKEOUT: Sync the optional directory to the takeout destination
+# -------------------------------------------------------------------------
+
+# Run last because the takeout archive is the slowest transfer.
+if [[ -n "$TAKEOUT_DIR" ]]; then
+  echo "Syncing $TAKEOUT_DIR to $TAKEOUT_DESTINATION..."
+  rclone sync "$TAKEOUT_DIR" "$TAKEOUT_DESTINATION" --transfers "$TRANSFERS" --fast-list --progress --exclude '.DS_Store' --delete-excluded
+else
+  echo "No optional directory provided; skipping takeout backup."
 fi
 
 echo "Backup complete."
